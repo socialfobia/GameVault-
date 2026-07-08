@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+    input[type="number"]::-webkit-outer-spin-button, 
+    input[type="number"]::-webkit-inner-spin-button { 
+        -webkit-appearance: none; margin: 0; 
+    }
+    input[type="number"] { 
+        appearance: textfield; -moz-appearance: textfield; 
+    }
+    
+    .search-container { position: relative; }
+    .live-search-results { 
+        position: absolute; 
+        top: 100%; 
+        left: 0; 
+        right: 0; 
+        background-color: #171a21; 
+        border: 1px solid #3c3d42; 
+        border-top: none; 
+        border-radius: 0 0 6px 6px; 
+        z-index: 1000; 
+        max-height: 350px; 
+        overflow-y: auto; 
+        box-shadow: 0 4px 15px rgba(0,0,0,0.5); 
+    }
+    .live-search-item { 
+        display: flex; 
+        align-items: center; 
+        padding: 10px; 
+        text-decoration: none; 
+        color: #fff; 
+        border-bottom: 1px solid #23262e; 
+        transition: background-color 0.2s; 
+    }
+    .live-search-item:hover, .live-search-item.active { 
+        background-color: #2a475e; 
+        color: #fff; 
+    }
+    .live-search-cover { 
+        width: 40px; 
+        height: 53px; 
+        object-fit: cover; 
+        border-radius: 3px; 
+        margin-right: 12px; 
+    }
+    .live-search-no-cover { 
+        width: 40px; 
+        height: 53px; 
+        background-color: #2a2b2f; 
+        border-radius: 3px; 
+        margin-right: 12px; 
+        display: flex; 
+        align-items: center; 
+        justify-content: center; 
+        font-size: 0.8rem; 
+    }
+    
+    .compact-cover-box {
+        display: block;
+        overflow: hidden;
+        border-top-left-radius: inherit;
+        border-top-right-radius: inherit;
+        aspect-ratio: 2/3;
+        max-height: 240px; 
+        background-color: #1a1a1a;
+    }
+</style>
+
+<form method="GET" class="search-panel mb-4" id="search-form">
+    <div class="row g-2">
+        <div class="col-lg-3 search-container">
+            <input type="text" class="form-control" id="game-search" name="search" placeholder="Search game..." autocomplete="off" value="{{ request.GET.search }}">
+            <div id="live-search-results" class="live-search-results d-none"></div>
+        </div>
+
+        <div class="col-lg-2">
+            <select class="form-select" name="status">
+                <option value="">Status</option>
+                <option value="playing" {% if request.GET.status == "playing" %}selected{% endif %}>Playing</option>
+                <option value="completed" {% if request.GET.status == "completed" %}selected{% endif %}>Completed</option>
+                <option value="planned" {% if request.GET.status == "planned" %}selected{% endif %}>Planned</option>
+            </select>
+        </div>
+
+        
+        <div class="col-lg-2">
+            <select class="form-select" name="genre">
+                <option value="">Genre</option>
+                {% for genre_item in available_genres %}
+                    <option value="{{ genre_item }}" 
+                            {% if request.GET.genre == genre_item %}selected{% endif %}>
+                        {{ genre_item }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="col-lg-2">
+            <input type="number" class="form-control" name="rating" min="1" max="10" placeholder="Min rating" value="{{ request.GET.rating }}">
+        </div>
+
+        <div class="col-lg-2">
+            <select class="form-select" name="sort">
+                <option value="">Sort</option>
+                <option value="name" {% if request.GET.sort == "name" %}selected{% endif %}>A-Z</option>
+                <option value="-name" {% if request.GET.sort == "-name" %}selected{% endif %}>Z-A</option>
+                <option value="rating" {% if request.GET.sort == "rating" %}selected{% endif %}>Top Rating</option>
+            </select>
+        </div>
+
+        <div class="col-lg-1 d-grid">
+            <button type="submit" class="btn btn-primary">Search</button>
+        </div>
+    </div>
+</form>
+
+<div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-4">
+    <h1 class="library-title mb-0">My Library</h1>
+    
+    <div class="stats-panel d-flex gap-2 flex-wrap">
+        <div class="stat-item p-2 text-center card bg-dark border-secondary" style="min-width: 75px;">
+            <div class="stat-value fw-bold text-white">{{ total_games }}</div>
+            <small class="text-secondary" style="font-size: 0.75rem;">Games</small>
+        </div>
+        <div class="stat-item p-2 text-center card bg-dark border-secondary" style="min-width: 75px;">
+            <div class="stat-value fw-bold text-success">{{ playing_games }}</div>
+            <small class="text-secondary" style="font-size: 0.75rem;">Playing</small>
+        </div>
+        <div class="stat-item p-2 text-center card bg-dark border-secondary" style="min-width: 75px;">
+            <div class="stat-value fw-bold text-warning">{{ completed_games }}</div>
+            <small class="text-secondary" style="font-size: 0.75rem;">Completed</small>
+        </div>
+        <div class="stat-item p-2 text-center card bg-dark border-secondary" style="min-width: 75px;">
+            <div class="stat-value fw-bold text-info">{{ planned_games }}</div>
+            <small class="text-secondary" style="font-size: 0.75rem;">Planned</small>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+{% for game in games %}
+<div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
+    <div class="card game-card h-100 bg-dark text-white border-secondary shadow-sm">
+        <a href="{% url 'game_detail' game.pk %}" class="compact-cover-box text-decoration-none text-reset">
+            {% if game.cover %}
+                <img src="{{ game.cover.url }}" class="w-100 h-100" style="object-fit: cover; transition: 0.2s;" 
+                     onmouseover="this.style.transform='scale(1.04)'" 
+                     onmouseout="this.style.transform='scale(1)'">
+            {% else %}
+                <div class="w-100 h-100 d-flex align-items-center justify-content-center bg-secondary"><h2>🎮</h2></div>
+            {% endif %}
+        </a>
+        
+        <div class="card-body p-2 d-flex flex-column" style="font-size: 0.9rem;">
+            <h6 class="fw-bold mb-0 text-truncate" style="font-size: 0.95rem;">
+                <a href="{% url 'game_detail' game.pk %}" class="text-white text-decoration-none link-primary" title="{{ game.name }}">{{ game.name }}</a>
+            </h6>
+            <small class="text-secondary d-block mb-2 text-truncate" style="font-size: 0.8rem;">{{ game.developer }}</small>
+            
+            <div class="mt-auto">
+                <span class="badge bg-secondary mb-1" style="font-size: 0.65rem; padding: 3px 5px;">{{ game.genre }}</span>
+                <div class="text-warning" style="font-size: 0.8rem;">⭐ {{ game.rating }}/10</div>
+            </div>
+        </div>
+        <div class="card-footer bg-transparent border-0 p-2 pt-0 d-flex gap-1">
+            <a href="{% url 'game_detail' game.pk %}" class="btn btn-sm btn-primary flex-fill" style="font-size: 0.75rem; padding: 2px 4px;">View</a>
+            <a href="{% url 'game_edit' game.pk %}" class="btn btn-sm btn-outline-warning" style="font-size: 0.75rem; padding: 2px 5px;">✏️</a>
+            <a href="{% url 'game_delete' game.pk %}" class="btn btn-sm btn-outline-danger" style="font-size: 0.75rem; padding: 2px 5px;">🗑</a>
+        </div>
+    </div>
+</div>
+{% empty %}
+<div class="col-12 text-center p-5 card bg-dark text-white"><h3>Your library is empty</h3></div>
+{% endfor %}
+</div>
+
+<script>
+const inp=document.getElementById('game-search'),res=document.getElementById('live-search-results');
+inp.addEventListener('input',function(){const q=this.value;if(q.length<1){res.classList.add('d-none');return}
+fetch(`/ajax-search/?term=${encodeURIComponent(q)}`).then(r=>r.json()).then(data=>{res.innerHTML='';if(data.length>0){res.classList.remove('d-none');
+data.forEach((g,idx)=>{const i=document.createElement('a');i.href=g.detail_url;i.className='live-search-item'+(idx===0?' active':'');
+const c=g.cover_url?`<img src="${g.cover_url}" class="live-search-cover">`:`<div class="live-search-no-cover">🎮</div>`;
+i.innerHTML=`${c}<div class="flex-grow-1"><div class="fw-bold text-white small">${g.name}</div><div class="text-warning" style="font-size:0.8rem;">⭐ ${g.rating}/10</div></div>`;res.appendChild(i)})}else{res.classList.add('d-none')}})});
+inp.addEventListener('keydown',function(e){if(e.key==='Enter'){const f=res.querySelector('.live-search-item.active');if(f&&!res.classList.contains('d-none')){e.preventDefault();window.location.href=f.href}}});
+document.addEventListener('click',function(e){if(!e.target.closest('.search-container')){res.classList.add('d-none')}});
+</script>
+{% endblock %}

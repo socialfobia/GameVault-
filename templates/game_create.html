@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<link href="https://cdn.jsdelivr.net/npm/tom-select/dist/css/tom-select.css" rel="stylesheet">
+
+<div class="row justify-content-center mt-4">
+
+    <div class="col-lg-8">
+
+        <div class="card shadow border-0">
+
+            <div class="card-header bg-primary text-white py-3">
+                <h2 class="mb-0">
+                    Add New Game
+                </h2>
+            </div>
+
+            <div class="card-body p-4">
+
+                <form method="post" enctype="multipart/form-data">
+
+                    {% csrf_token %}
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">
+                            Title
+                        </label>
+                        {{ form.name }}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">
+                            Developer
+                        </label>
+                        {{ form.developer }}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">
+                            Genre
+                        </label>
+                        {{ form.genre }}
+                    </div>
+
+                    <div class="row">
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold">
+                                Release Year
+                            </label>
+                            {{ form.release_year }}
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold">
+                                Rating (1-10)
+                            </label>
+                            {{ form.rating }}
+                        </div>
+
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">
+                            Status
+                        </label>
+                        {{ form.status }}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">
+                            Description
+                        </label>
+                        {{ form.description }}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">
+                            Cover Image
+                        </label>
+                        {{ form.cover }}
+                    </div>
+
+                    
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">
+                            Steam Link
+                        </label>
+                        {{ form.steam_url }}
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+
+                        <a href="{% url 'game_list' %}"
+                           class="btn btn-secondary">
+                            ← Back
+                        </a>
+
+                        <button type="submit"
+                                class="btn btn-success px-4">
+                            Save Game
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/tom-select/dist/js/tom-select.complete.min.js"></script>
+
+<script>
+
+new TomSelect("#developer-select",{
+
+    create:true,
+
+    sortField:{
+        field:"text",
+        direction:"asc"
+    },
+
+    options:[
+        {value:"Valve",text:"Valve"},
+        {value:"Rockstar Games",text:"Rockstar Games"},
+        {value:"Riot Games",text:"Riot Games"},
+        {value:"Ubisoft",text:"Ubisoft"},
+        {value:"Bethesda",text:"Bethesda"},
+        {value:"Electronic Arts",text:"Electronic Arts"},
+        {value:"Blizzard Entertainment",text:"Blizzard Entertainment"},
+        {value:"Activision",text:"Activision"},
+        {value:"Epic Games",text:"Epic Games"},
+        {value:"Nintendo",text:"Nintendo"},
+        {value:"CD Projekt RED",text:"CD Projekt RED"},
+        {value:"FromSoftware",text:"FromSoftware"},
+        {value:"Larian Studios",text:"Larian Studios"},
+        {value:"Mojang Studios",text:"Mojang Studios"}
+    ]
+});
+
+
+new TomSelect("#genre-select",{
+
+    create:true,
+
+    sortField:{
+        field:"text",
+        direction:"asc"
+    },
+
+    options:[
+        {value:"Action",text:"Action"},
+        {value:"Adventure",text:"Adventure"},
+        {value:"RPG",text:"RPG"},
+        {value:"Shooter",text:"Shooter"},
+        {value:"Strategy",text:"Strategy"},
+        {value:"Simulation",text:"Simulation"},
+        {value:"Sandbox",text:"Sandbox"},
+        {value:"Survival",text:"Survival"},
+        {value:"Horror",text:"Horror"},
+        {value:"Puzzle",text:"Puzzle"},
+        {value:"Platformer",text:"Platformer"},
+        {value:"Sports",text:"Sports"},
+        {value:"Racing",text:"Racing"},
+        {value:"Fighting",text:"Fighting"},
+        {value:"MMORPG",text:"MMORPG"},
+        {value:"MOBA",text:"MOBA"},
+        {value:"Roguelike",text:"Roguelike"},
+        {value:"Indie",text:"Indie"}
+    ]
+});
+
+</script>
+
+{% endblock %}

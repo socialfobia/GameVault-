@@ -1,0 +1,198 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <div class="card shadow-lg border-0">
+
+        <div class="row g-0 align-items-stretch">
+
+            
+            <div class="col-md-5 col-lg-4 position-relative overflow-hidden d-flex align-items-center justify-content-center bg-dark rounded-start" style="min-height: 450px; max-height: 600px;">
+                
+                {% if game.cover %}
+                    
+                    <div style="background-image: url('{{ game.cover.url }}'); 
+                                background-size: cover; 
+                                background-position: center; 
+                                filter: blur(20px) brightness(0.5); 
+                                position: absolute; top: 0; left: 0; right: 0; bottom: 0; 
+                                z-index: 1; transform: scale(1.15);">
+                    </div>
+                    
+                    
+                    <img src="{{ game.cover.url }}"
+                         class="img-fluid position-relative"
+                         style="max-height: 100%; max-width: 100%; object-fit: contain; z-index: 2;">
+                {% else %}
+                    <div class="d-flex align-items-center justify-content-center w-100 text-secondary" style="min-height: 450px;">
+                        <h3>No Cover</h3>
+                    </div>
+                {% endif %}
+
+            </div>
+
+            
+            <div class="col-md-7 col-lg-8">
+
+                <div class="card-body p-4">
+
+                    <h1 class="fw-bold mb-2">
+                        {{ game.name }}
+                    </h1>
+
+                    <div class="mb-4 d-flex align-items-center flex-wrap gap-2">
+
+                        <span class="badge bg-primary">
+                            {{ game.genre }}
+                        </span>
+
+                        {% if game.status == "playing" %}
+                            <span class="badge bg-success">Playing</span>
+                        {% elif game.status == "completed" %}
+                            <span class="badge bg-warning text-dark">Completed</span>
+                        {% else %}
+                            <span class="badge bg-secondary">Planned</span>
+                        {% endif %}
+
+                        
+                        {% if game.steam_url %}
+                            <a href="{{ game.steam_url }}" target="_blank" class="btn btn-sm btn-dark text-white px-3" style="background-color: #171a21; border: none;">
+                                <svg xmlns="http://w3.org" width="14" height="14" fill="currentColor" class="bi bi-steam me-1 mb-1" viewBox="0 0 16 16">
+                                  <path d="M.329 10.333A8.01 8.01 0 0 0 7.99 16c.4 0 .791-.03 1.177-.087l2.61 1.56a.856.856 0 0 0 1.22-.387l.002-.006c.11-.274.004-.59-.24-.744l-2.52-1.507A7.998 7.998 0 0 0 16 8c0-4.418-3.582-8-8-8a8.003 8.003 0 0 0-7.39 4.943c.081.005.166.01.25.01 1.954 0 3.633-1.123 4.451-2.766a.732.732 0 0 1 1 .28c.15.26.062.592-.196.733a5.46 5.46 0 0 1-2.612.673c-.15 0-.297-.004-.442-.013a5.53 5.53 0 0 1 4.792 4.417c.43.1.744.49.744.954 0 .552-.448 1-1 1a1 1 0 0 1-.954-.744 5.532 5.532 0 0 1-4.103-3.64c-.012.148-.017.297-.017.448 0 1.138.347 2.197.944 3.08a.726.726 0 0 1 1 .135c.181.24.13.58-.114.759a6.92 6.92 0 0 1-1.344.755l.235.4c.15.257.065.591-.19.738a.53.53 0 0 1-.532-.016l-.213-.362a7.99 7.99 0 0 0-2.316-1.533zM7.5 11a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0z"/>
+                                </svg>
+                                View on Steam
+                            </a>
+                        {% endif %}
+
+                    </div>
+
+                    <div class="row mb-4">
+
+                        <div class="col-md-6">
+
+                            <h6 class="text-secondary">
+                                Разработчик
+                            </h6>
+
+                            <h5>
+                                {{ game.developer }}
+                            </h5>
+
+                        </div>
+
+                        <div class="col-md-6">
+
+                            <h6 class="text-secondary">
+                                Дата выхода
+                            </h6>
+
+                            <h5>
+                                {{ game.release_year }}
+                            </h5>
+
+                        </div>
+
+                    </div>
+
+                    <div class="mb-4">
+
+                        <h6 class="text-secondary">
+                            Rating
+                        </h6>
+
+                        <h2 class="text-warning">
+
+                            {% for i in "1234567890" %}
+
+                                {% if forloop.counter <= game.rating %}
+                                    ★
+                                {% else %}
+                                    ☆
+                                {% endif %}
+
+                            {% endfor %}
+
+                        </h2>
+
+                        <h5>
+                            {{ game.rating }}/10
+                        </h5>
+
+                    </div>
+
+                    <div class="mb-4">
+
+                        <h5>
+                            Описание
+                        </h5>
+
+                        <p class="text-secondary">
+
+                            {% if game.description %}
+
+                                {{ game.description }}
+
+                            {% else %}
+
+                                No description available.
+
+                            {% endif %}
+
+                        </p>
+
+                    </div>
+
+                    <div class="mb-4">
+
+                        <small class="text-secondary">
+                            Added by
+                        </small>
+
+                        <h6>
+                            {{ game.owner.username }}
+                        </h6>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="card-footer d-flex justify-content-between">
+
+            <a href="{% url 'game_list' %}"
+               class="btn btn-secondary">
+
+                ← Back
+
+            </a>
+
+            <div>
+
+                <a href="{% url 'game_edit' game.pk %}"
+                   class="btn btn-warning">
+
+                    ✏ Edit
+
+                </a>
+
+                <a href="{% url 'game_delete' game.pk %}"
+                   class="btn btn-danger">
+
+                    🗑 Delete
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
